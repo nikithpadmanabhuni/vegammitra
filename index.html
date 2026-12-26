@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VegamMitra — Rural Speed Alert | Nikith Padmanabhuni</title>
+<meta name="description" content="Free offline Telugu voice speed alert for rural two-wheeler riders. GPS speed, zone limits, overspeed log, hazard mark and SOS.">
+<meta property="og:title" content="VegamMitra"><meta property="og:description" content="Safer speeds on rural roads. Free, offline, Telugu voice first.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b6e4f">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VegamMitra","applicationCategory":"TravelApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"author":{"@type":"Person","name":"Nikith Padmanabhuni","url":"https://nikithpadmanabhuni.vercel.app/"}}</script>
+<style>
+:root{--bg:#f7f7f2;--fg:#111;--card:#fff;--acc:#0b6e4f;--red:#c1121f;--mut:#444}
+@media(prefers-color-scheme:dark){:root{--bg:#101312;--fg:#fff;--card:#1c2220;--mut:#ddd}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);font-weight:700}
+main{max-width:760px;margin:auto;padding:20px}h1{font-size:42px;margin:8px 0}.sub{font-size:19px;color:var(--mut)}
+.card{background:var(--card);border:3px solid var(--fg);border-radius:22px;padding:20px;margin:16px 0}
+#speed{font-size:130px;line-height:1;text-align:center}#unit{text-align:center;font-size:24px}
+#status{text-align:center;font-size:28px;padding:12px;border-radius:14px;background:#dff5e9;color:#064e35}
+body.over #status{background:var(--red);color:#fff}body.over{animation:flash .5s 6}@keyframes flash{50%{background:#ffb3b3}}
+button,select{font-size:20px;font-weight:800;padding:15px;border-radius:14px;border:3px solid var(--fg);background:var(--acc);color:#fff;width:100%;margin:7px 0;cursor:pointer}
+button.alt{background:var(--card);color:var(--fg)}button.sos{background:var(--red)}
+label{font-size:20px}input[type=range]{width:100%;height:44px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:34px;text-align:center}footer{text-align:center;padding:24px;font-size:18px}a{color:inherit}
+@media(max-width:560px){#speed{font-size:104px}.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>🛵 VegamMitra</h1><p class="sub">Rural road speed alert — Telugu voice, offline, free. Phone mount cheyandi, hand lo pattukovaddu.</p>
+<section class="card"><div id="speed">0</div><div id="unit">km/h</div><p id="status">Safe speed</p>
+<label>Zone / Safe limit
+<select id="zone"><option value="25">School zone — 25 km/h</option><option value="30" selected>Village — 30 km/h</option><option value="50">Rural road — 50 km/h</option><option value="80">Highway — 80 km/h</option></select></label>
+<button id="gps">▶ Start GPS speed</button>
+<button class="alt" id="demoBtn">Demo mode for reviewers (labelled demo)</button>
+<div id="demoBox" hidden><label>Demo speed slider: <span id="demoVal">0</span> km/h</label>
+<input id="demo" type="range" min="0" max="100" value="0"></div>
+<button class="alt" id="voiceBtn">🔊 Voice: Telugu + English ON</button></section>
+<section class="card"><h2>Trip log (this phone only)</h2><div class="grid">
+<div><div class="big" id="events">0</div><p style="text-align:center">Overspeed events</p></div>
+<div><div class="big" id="dur">0s</div><p style="text-align:center">Overspeed duration</p></div></div>
+<button class="alt" id="hazard">⚠️ Mark hazard here (pothole / dark curve)</button>
+<p id="hazards">Hazards marked: 0</p>
+<button class="sos" id="sos">🆘 SOS — share my location</button>
+<button class="alt" id="reset">Reset trip log</button></section>
+<section class="card"><h2>Why?</h2><p style="font-size:19px;line-height:1.5">Rural areas: 70.8% of road deaths. Overspeeding linked to ~70% of crashes. Two-wheeler riders: 46.2% of deaths (CoERS IIT Madras, 2024). VegamMitra warns before speed becomes danger — no hardware, no account, ₹0.</p></section>
+<footer>made by nikith padmanabhuni · <a href="https://nikithpadmanabhuni.vercel.app/">Portfolio</a></footer></main>
+<script>
+let speed=0,limit=30,over=false,overStart=0,voice=true,lastAlert=0;
+let log=JSON.parse(localStorage.getItem('vm_log')||'{"events":0,"dur":0,"hazards":[]}');
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('vm_log',JSON.stringify(log));render()}
+function render(){$('events').textContent=log.events;$('dur').textContent=Math.round(log.dur)+'s';$('hazards').textContent='Hazards marked: '+log.hazards.length}
+function speak(){if(!voice||Date.now()-lastAlert<8000)return;lastAlert=Date.now();
+ let u=new SpeechSynthesisUtterance('Vegam tagginchandi. Slow down. Safe speed '+limit+' kilometres per hour.');
+ u.lang='te-IN';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);
+ if(navigator.vibrate)navigator.vibrate([300,100,300]);}
+function setSpeed(v){speed=Math.max(0,Math.round(v));$('speed').textContent=speed;
+ let nowOver=speed>limit;
+ if(nowOver&&!over){over=true;overStart=Date.now();log.events++;document.body.classList.add('over');
+  $('status').textContent='⚠️ OVERSPEED! Slow down — limit '+limit;speak();save()}
+ if(nowOver)speak();
+ if(!nowOver&&over){over=false;log.dur+=(Date.now()-overStart)/1000;document.body.classList.remove('over');
+  $('status').textContent='Safe speed';save()}}
+$('zone').onchange=e=>{limit=+e.target.value;setSpeed(speed)};
+$('demoBtn').onclick=()=>{$('demoBox').hidden=false;$('status').textContent='DEMO MODE — move slider'};
+$('demo').oninput=e=>{$('demoVal').textContent=e.target.value;setSpeed(+e.target.value)};
+$('voiceBtn').onclick=e=>{voice=!voice;e.target.textContent=voice?'🔊 Voice: Telugu + English ON':'🔇 Voice OFF'};
+$('gps').onclick=()=>{if(!navigator.geolocation){alert('GPS not available');return}
+ $('status').textContent='GPS starting… allow location';
+ navigator.geolocation.watchPosition(p=>{let s=p.coords.speed;
+  if(s==null){$('status').textContent='GPS found — move to see speed'}else setSpeed(s*3.6)},
+  err=>{$('status').textContent='GPS permission needed / unavailable'},
+  {enableHighAccuracy:true,maximumAge:1000})};
+$('hazard').onclick=()=>{let add=(lat,lon)=>{log.hazards.push({lat,lon,t:new Date().toISOString()});save();alert('Hazard marked on this phone')};
+ if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>add(p.coords.latitude,p.coords.longitude),()=>add(null,null));else add(null,null)};
+$('sos').onclick=()=>{let share=txt=>{if(navigator.share)navigator.share({title:'SOS VegamMitra',text:txt});else location.href='https://wa.me/?text='+encodeURIComponent(txt)};
+ if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>share('SOS! I need help. My location: https://maps.google.com/?q='+p.coords.latitude+','+p.coords.longitude),()=>share('SOS! I need help. Location unavailable.'));
+ else share('SOS! I need help.')};
+$('reset').onclick=()=>{log={events:0,dur:0,hazards:[]};save()};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
