@@ -24,3 +24,6 @@ Live, deck and video links added in submission. Portfolio: https://nikithpadmana
 
 ## Team
 Nikith Padmanabhuni — design, code, deck, video. made by nikith padmanabhuni
+
+Live PoC: https://vegammitra-nikith1.vercel.app/
+Deck: VegamMitra-Pitch-Deck.pdf (8 slides) | Idea: VegamMitra-Idea-Note.pdf | Demo video: VegamMitra-Demo.mp4 (104s)
